@@ -1,7 +1,7 @@
 ﻿<!-- https://github.com/ejunior95/ -->
 
 <div align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=28&pause=1000&color=B4FF39&center=true&vCenter=true&width=600&lines=%3C+Hello+World+%2F%3E;Edvaldo+de+Ramos+Junior;Senior+Fullstack+Developer" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=28&pause=1000&color=B4FF39&center=true&vCenter=true&width=600&lines=%3C+Hello+World+%2F%3E;Edvaldo+de+Ramos+Junior;Senior+Software+Engineer" alt="Typing SVG" />
 </div>
 
 <br>
