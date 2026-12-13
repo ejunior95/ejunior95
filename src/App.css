@@ -1,62 +1,32 @@
-/* App Layout */
+/* App shell */
 .app {
-  min-height: 100vh;
-  background-color: #0a0a0a;
-  color: #fff;
-  font-family: 'Press Start 2P', monospace;
   position: relative;
-  overflow-x: hidden;
+  min-height: 100vh;
+  isolation: isolate;
+  /* `clip` (not `hidden`): hidden would create a scroll container and
+     break every `position: sticky` section below. */
+  overflow-x: clip;
 }
 
-/* Main Content */
 .main {
-  padding: 7rem 3rem;
-  max-width: 1400px;
-  margin: 0 auto;
+  position: relative;
 }
 
-.highlight {
-  color: #09ec42;
+/* Skip link — visible only when focused */
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: #000;
+  font-weight: 700;
+  transform: translateY(-200%);
+  transition: transform 0.2s var(--ease-out);
 }
 
-/* Responsive */
-
-/* Large Desktop (1400px+) */
-@media (min-width: 1400px) {
-  .main {
-    max-width: 1600px;
-  }
-}
-
-/* Notebooks (1200px) */
-@media (min-width: 1200px) {
-  .main {
-    padding: 3rem 2rem;
-    padding-top: 8rem;
-  }
-}
-
-/* Mobile Large (480px - 768px) */
-@media (max-width: 768px) {
-  .main {
-    padding: 2rem 1rem;
-    padding-top: 6rem;
-  }
-}
-
-/* Mobile Small (até 480px) */
-@media (max-width: 480px) {
-  .main {
-    padding: 1.5rem 0.8rem;
-    padding-top: 6rem;
-  }
-}
-
-
-/* Mobile Small (até 480px) */
-@media (max-width: 480px) {
-  .main {
-    padding: 1.5rem 0.8rem;
-    padding-top: 5rem;
-  }
+.skip-link:focus-visible {
+  transform: none;
 }

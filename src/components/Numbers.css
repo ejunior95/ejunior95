@@ -1,0 +1,102 @@
+.numbers {
+  overflow: hidden;
+}
+
+.numbers__glow {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: min(70rem, 120vw);
+  height: 32rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(9, 236, 66, 0.12), transparent 65%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.numbers .container {
+  position: relative;
+}
+
+.numbers__title {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.numbers__line {
+  display: block;
+}
+
+.numbers__line--accent {
+  padding-bottom: 0.08em; /* keeps descenders inside the clipped background */
+  color: transparent;
+  background: linear-gradient(100deg, #ffffff 0%, var(--color-accent-soft) 35%, var(--color-accent) 70%, var(--color-accent-deep) 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.numbers__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(3rem, 8vw, 6rem);
+  border-top: 1px solid var(--color-border);
+}
+
+.numbers__item {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 2rem 1.5rem 0 0;
+}
+
+.numbers__item + .numbers__item {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--color-border);
+}
+
+.numbers__value {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers__label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-text-subtle);
+}
+
+@media (max-width: 1024px) {
+  .numbers__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .numbers__item {
+    padding: 2rem 1.5rem 2rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .numbers__item:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .numbers__item,
+  .numbers__item + .numbers__item {
+    padding-inline: 0 1rem;
+  }
+
+  .numbers__item:nth-child(even) {
+    padding-left: 1rem;
+  }
+}

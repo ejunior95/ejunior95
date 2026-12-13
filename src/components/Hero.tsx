@@ -1,76 +1,62 @@
-import { 
-  SiJavascript,
-  SiTypescript,
-  SiReact,
-  SiAngular,
-  SiDocker,
-  SiKubernetes,
-} from 'react-icons/si'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useRef } from 'react'
+import { ArrowRight } from 'lucide-react'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
+import { gsap, useGSAP, MOTION_OK } from '../lib/gsap'
+import SplitText from './motion/SplitText'
+import Button from './ui/Button'
 import './Hero.css'
-import AsciiDonut from './AsciiDonut'
 
-function Hero() {
+interface HeroProps {
+  onNavClick: (e: React.MouseEvent<HTMLElement>, targetId: string) => void
+}
+
+function Hero({ onNavClick }: HeroProps) {
   const { language } = useLanguage()
   const t = translations[language].hero
+  const ref = useRef<HTMLElement>(null)
+
+  // Intro: eyebrow → name word by word (blur-in) → lead and buttons.
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => {
+        gsap
+          .timeline({ defaults: { ease: 'power3.out' } })
+          .from('.hero__eyebrow', { opacity: 0, y: 12, filter: 'blur(8px)', duration: 0.6 })
+          .from('.hero__title .split-word', { opacity: 0, filter: 'blur(10px)', duration: 0.85, stagger: 0.15 }, '-=0.3')
+          .from(['.hero__lead', '.hero__actions'], { opacity: 0, y: 16, filter: 'blur(8px)', duration: 0.7, stagger: 0.12 }, '-=0.45')
+      })
+    },
+    { scope: ref }
+  )
 
   return (
-    <>
-    <section id="about" className="hero">
-      <div className="hero-content">
-        <p className="hero-subtitle">{t.subtitle}</p>
-        <h1 className="hero-title">Edvaldo Ramos <span className="highlight">Junior</span></h1>
-        <p className="hero-role">{t.role}</p>
-        <p className="hero-description">
-          {t.description}
+    <section id="top" className="hero" ref={ref}>
+      <div className="hero__bg" aria-hidden="true">
+        <div className="hero__grid" />
+        <div className="hero__glow" />
+      </div>
+
+      <div className="container hero__inner">
+        <p className="hero__eyebrow">
+          <span className="hero__status" aria-hidden="true" />
+          {t.eyebrow}
         </p>
-        
-        <div className="tech-stack">
-          <p className="tech-stack-title">{t.techStackTitle}</p>
-          <div className="tech-icons">
-            <div className="tech-icon" title="JavaScript">
-              <SiJavascript />
-            </div>
-            <div className="tech-icon" title="TypeScript">
-              <SiTypescript />
-            </div>
-            <div className="tech-icon" title="React">
-              <SiReact />
-            </div>
-            <div className="tech-icon" title="Angular">
-              <SiAngular />
-            </div>
-            <div className="tech-icon" title="Docker">
-              <SiDocker />
-            </div>
-            <div className="tech-icon" title="Kubernetes">
-              <SiKubernetes />
-            </div>
-          </div>
+        <h1 className="hero__title">
+          <SplitText text={t.name} />
+        </h1>
+        <p className="hero__lead">{t.lead}</p>
+        <div className="hero__actions">
+          <Button href="#contact" onClick={(e) => onNavClick(e, 'contact')}>
+            {t.ctaPrimary}
+            <ArrowRight size={18} aria-hidden="true" />
+          </Button>
+          <Button href="#projects" variant="secondary" onClick={(e) => onNavClick(e, 'projects')}>
+            {t.ctaSecondary}
+          </Button>
         </div>
       </div>
-    <AsciiDonut />
     </section>
-    
-      <div className="hero-visual">
-        <div className="code-block">
-          <span className="code-comment">{t.codeComment}</span>
-          <br />
-          <span className="code-keyword">const</span> <span className="code-var">greatDeveloper</span> = {"{"}
-          <br />
-          <span className="code-prop">  name:</span> <span className="code-string">"{t.codeName}"</span>,
-          <br />
-          <span className="code-prop">  location:</span> <span className="code-string">"{t.codeLocation}"</span>,
-          <br />
-          <span className="code-prop">  experience:</span><span className="code-number">{t.codeExperience},</span>
-          <br />
-          <span className="code-prop">  status:</span> <span className="code-string">"{t.codeStatus}"</span>
-          <br />
-          {"}"};
-        </div>
-      </div>
-    </>
   )
 }
 

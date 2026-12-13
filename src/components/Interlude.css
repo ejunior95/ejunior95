@@ -1,0 +1,70 @@
+.interlude {
+  position: relative;
+  height: 300vh;
+}
+
+.interlude__sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* Fades out before the edges: no hard line when the stage unpins. */
+.interlude__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 28% at 50% 72%, rgba(9, 236, 66, 0.12), transparent);
+  pointer-events: none;
+}
+
+.interlude__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.interlude__title {
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+.interlude__line {
+  display: block;
+}
+
+.interlude__caption {
+  max-width: 40rem;
+  margin-top: 3rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.8125rem, 1.2vw, 0.9375rem);
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 768px) {
+  .interlude {
+    height: 200vh;
+  }
+}
+
+/* No scroll-linked motion: no need for the extra scroll distance either. */
+@media (prefers-reduced-motion: reduce) {
+  .interlude {
+    height: auto;
+  }
+
+  .interlude__sticky {
+    position: relative;
+    height: auto;
+    padding-block: var(--section-space);
+  }
+}

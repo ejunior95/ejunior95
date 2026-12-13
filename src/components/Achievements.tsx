@@ -1,54 +1,41 @@
-import { useLanguage } from '../contexts/LanguageContext'
+import { Bot, Container, GraduationCap, Languages, Package, ShieldCheck, Star, Trophy } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
-import { useScrollReveal } from '../hooks/useScrollReveal'
+import Marquee from './motion/Marquee'
 import './Achievements.css'
 
-interface Achievement {
-  icon: string
-  unlocked: boolean
-}
+/** One icon per entry of `translations.*.achievements.items`, same order. */
+const ICONS: LucideIcon[] = [Trophy, Star, Languages, Container, Bot, GraduationCap, Package, ShieldCheck]
 
+/** Badges looping right-to-left, the reverse of the tech strip. */
 function Achievements() {
   const { language } = useLanguage()
   const t = translations[language].achievements
-  const { ref, isVisible } = useScrollReveal<HTMLElement>()
-
-  const achievements: Achievement[] = [
-    { icon: '🏆', unlocked: true },
-    { icon: '⭐', unlocked: true },
-    { icon: '🌍', unlocked: true },
-    { icon: '🐳', unlocked: true },
-    { icon: '🤖', unlocked: true },
-    { icon: '🎓', unlocked: true },
-    { icon: '📦', unlocked: true },
-    { icon: '🔒', unlocked: true },
-    { icon: '❓', unlocked: false },
-    { icon: '❓', unlocked: false },
-  ]
 
   return (
-    <section className={`section ${isVisible ? 'scroll-visible' : 'scroll-hidden'}`} ref={ref}>
-      <h2 className="section-title">
-        <span className="code-bracket">{"// "}</span>
-        <span className="code-comment">{t.title}</span>
-      </h2>
-      <div className="achievements-grid">
-        {achievements.map((achievement, index) => (
-          <div
-            key={index}
-            className={`achievement-card ${achievement.unlocked ? 'unlocked' : 'locked'}`}
-            style={{ transitionDelay: `${index * 0.08}s` }}
-          >
-            <span className="achievement-icon">{achievement.unlocked ? achievement.icon : '🔒'}</span>
-            <h4 className="achievement-title">
-              {achievement.unlocked ? t.items[index]?.title : '???'}
-            </h4>
-            <p className="achievement-description">
-              {achievement.unlocked ? t.items[index]?.description : t.locked}
-            </p>
-          </div>
-        ))}
+    <section className="achievements" aria-labelledby="achievements-title">
+      <div className="container">
+        <h2 id="achievements-title" className="achievements__title">{t.title}</h2>
       </div>
+
+      <Marquee reverse duration={55}>
+        {t.items.map((item, i) => {
+          const Icon = ICONS[i % ICONS.length]
+
+          return (
+            <li key={item.title} className="achievement">
+              <span className="achievement__icon">
+                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <span className="achievement__text">
+                <span className="achievement__name">{item.title}</span>
+                <span className="achievement__description">{item.description}</span>
+              </span>
+            </li>
+          )
+        })}
+      </Marquee>
     </section>
   )
 }

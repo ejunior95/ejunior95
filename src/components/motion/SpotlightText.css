@@ -1,0 +1,67 @@
+.spotlight {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 1rem 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1.25rem, 6vw, 6rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  text-align: center;
+  white-space: nowrap;
+  cursor: copy;
+  transition: --spot-r 0.45s var(--ease-out);
+}
+
+.spotlight:hover {
+  --spot-r: 14rem;
+}
+
+.spotlight:focus-visible {
+  --spot-r: 200rem;
+  outline-offset: 0.5rem;
+  border-radius: var(--radius-md);
+}
+
+.spotlight__base,
+.spotlight__reveal {
+  display: block;
+}
+
+.spotlight__base {
+  color: rgba(255, 255, 255, 0.07);
+}
+
+.spotlight__reveal {
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: #fff;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--spot-r) at var(--spot-x) var(--spot-y),
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 100%
+  );
+}
+
+/* Touch screens have no pointer to aim the flashlight: show the text. */
+@media (hover: none) {
+  .spotlight__base {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .spotlight__reveal {
+    display: none;
+  }
+}

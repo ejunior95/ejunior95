@@ -1,284 +1,144 @@
-/* Hero Section */
 .hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 4rem;
-  min-height: 60vh;
+  position: relative;
+  display: flex;
   align-items: center;
-  scroll-margin-top: 100px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: calc(var(--header-h) + 3rem) 6rem;
+  overflow: hidden;
 }
 
-.hero-content {
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* 50px grid fading out from the centre */
+.hero__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 50px 50px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
+}
+
+/* Slow-moving green horizon glow */
+.hero__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -32vmax;
+  width: 90vmax;
+  height: 56vmax;
+  border-radius: 50%;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgba(9, 236, 66, 0.3), rgba(9, 236, 66, 0.07) 55%, transparent);
+  filter: blur(40px);
+  animation: hero-glow 18s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes hero-glow {
+  from {
+    transform: translateX(-6%) scale(1);
+    opacity: 0.75;
+  }
+  to {
+    transform: translateX(6%) scale(1.12);
+    opacity: 1;
+  }
+}
+
+.hero__inner {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
-.hero-subtitle {
-  font-size: 0.85rem;
-  color: #09ec42;
-  margin-bottom: 2rem;
-  letter-spacing: 2px;
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--color-border-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
 }
 
-.hero-title {
-  font-size: 2.2rem;
-  margin-bottom: 1rem;
-  line-height: 1.4;
+.hero__status {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: hero-pulse 2s var(--ease-out) infinite;
 }
 
-.hero-role {
-  font-size: 0.9rem;
-  color: #09ec42;
-  margin-bottom: 2rem;
-  letter-spacing: 1px;
+@keyframes hero-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(9, 236, 66, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(9, 236, 66, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(9, 236, 66, 0);
+  }
 }
 
-.hero-description {
-  font-size: 0.85rem;
-  line-height: 2.2;
-  color: #888;
-  max-width: 500px;
-  margin-bottom: 2rem;
+.hero__title {
+  max-width: 56rem;
+  margin-top: 2rem;
+  font-size: var(--fs-hero);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
 
-/* Tech Stack Section */
-.tech-stack {
-  margin-top: 1.5rem;
+.hero__lead {
+  max-width: 42rem;
+  margin-top: 2rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.8125rem, 1.2vw, 0.9375rem);
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--color-text-muted);
 }
 
-.tech-stack-title {
-  font-size: 0.85rem;
-  color: #09ec42;
-  margin-bottom: 1rem;
-  letter-spacing: 1px;
-}
-
-.tech-icons {
+.hero__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 1rem;
-  align-items: center;
+  margin-top: 3rem;
 }
 
-.tech-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: #000;
-  border: 1px solid #333;
-  border-radius: 8px;
-  color: #fff;
-  font-size: 1.5rem;
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.tech-icon:hover {
-  transform: translateY(-2px);
-  border-color: #09ec42;
-  box-shadow: 0 5px 15px rgba(9, 236, 66, 0.2);
-}
-
-/* Cores específicas para cada tecnologia */
-.tech-icon:nth-child(1) { color: #f7df1e; border-color: #f7df1e; } /* JavaScript */
-.tech-icon:nth-child(2) { color: #3178c6; border-color: #3178c6; } /* TypeScript */
-.tech-icon:nth-child(3) { color: #61dafb; border-color: #61dafb; } /* React */
-.tech-icon:nth-child(4) { color: #dd0031; border-color: #ff0037; } /* Angular */
-.tech-icon:nth-child(5) { color: #2496ed; border-color: #2496ed; } /* Docker */
-.tech-icon:nth-child(6) { color: #326ce5; border-color: #326ce5; } /* Kubernetes */
-
-.hero-visual {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  margin-bottom: 5dvh;
-}
-
-/* Code Block Style */
-.code-block {
-  background: #000;
-  border: 1px solid #1a1a1a;
-  padding: 2rem;
-  font-size: 0.8rem;
-  line-height: 2.5;
-  border-radius: 4px;
-}
-
-.code-comment {
-  color: #a2a2a2;
-}
-
-.code-keyword {
-  color: #ff79c6;
-}
-
-.code-var {
-  color: #09ec42;
-}
-
-.code-prop {
-  color: #8be9fd;
-}
-
-.code-string {
-  color: #f1fa8c;
-}
-
-.code-number {
-  color: #bd93f9;
-}
-
-/* Responsive */
-
-/* Large Desktop (1400px+) */
-@media (min-width: 1400px) {
-  .hero-title {
-    font-size: 2.5rem;
-  }
-}
-
-/* Tablet Landscape (1024px - 1200px) */
-@media (max-width: 1200px) {
-  .hero-title {
-    font-size: 2rem;
-  }
-  
-  .hero-subtitle,
-  .hero-description {
-    font-size: 0.75rem;
-  }
-  
-  .hero-role {
-    font-size: 0.8rem;
-  }
-  
-  .code-block {
-    font-size: 0.7rem;
-    padding: 1.5rem;
-  }
-}
-
-/* Tablet Portrait (768px - 1024px) */
-@media (max-width: 1024px) {
-  .hero {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-  
-  .hero-visual {
-    justify-content: center;
-  }
-  
-  .hero-content {
-    text-align: center;
-    align-items: center;
-  }
-  
-  .hero-description {
-    max-width: 100%;
-  }
-  
-  .hero-title {
-    font-size: 1.8rem;
-  }
-}
-
-/* Mobile Large (480px - 768px) */
-@media (max-width: 768px) {
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: auto;
-    gap: 1.5rem;
-  }
-  
-  .hero-title {
-    font-size: 1.4rem;
-  }
-  
-  .hero-subtitle {
-    font-size: 0.65rem;
-  }
-
-  .hero-visual {
-    width: 100%;
-  }
-  
-  .hero-role {
-    font-size: 0.7rem;
-  }
-  
-  .hero-description {
-    font-size: 0.6rem;
-    line-height: 2;
-  }
-  
-  .tech-icons {
-    gap: 0.5rem;
-  }
-  
-  .tech-icon {
-    width: 50px;
-    height: 50px;
-    font-size: 1.8rem;
-  }
-  
-  .tech-stack-title {
-    font-size: 0.7rem;
-  }
-  
-  .code-block {
-    width: 100%;
-    font-size: 0.7rem;
-    padding: 1rem;
-    line-height: 2.2;
-  }
-}
-
-/* Mobile Small (até 480px) */
 @media (max-width: 480px) {
-  .hero-title {
-    font-size: 1.1rem;
+  .hero__eyebrow {
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    font-size: min(0.625rem, 2.8vw); /* one line down to 320px */
+    white-space: nowrap;
   }
-  
-  .hero-subtitle {
-    font-size: 0.55rem;
-    margin-bottom: 1rem;
+
+  .hero__actions {
+    width: 100%;
+    flex-direction: column;
   }
-  
-  .hero-role {
-    font-size: 0.6rem;
-    margin-bottom: 1rem;
-  }
-  
-  .hero-description {
-    font-size: 0.6rem;
-    line-height: 1.8;
-  }
-  
-  .tech-icons {
-    gap: 0.3rem;
-    justify-content: center;
-  }
-  
-  .tech-icon {
-    width: 45px;
-    height: 45px;
-    font-size: 1.6rem;
-  }
-  
-  .tech-stack-title {
-    font-size: 0.6rem;
-    text-align: center;
-  }
-  
-  .code-block {
-    font-size: 0.55rem;
-    padding: 0.8rem;
-    line-height: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__glow,
+  .hero__status {
+    animation: none;
   }
 }

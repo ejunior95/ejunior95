@@ -1,3 +1,10 @@
+/**
+ * Cloudflare Web Analytics client for `functions/api/stats.ts`.
+ *
+ * Intentionally kept WITHOUT a UI consumer: the old "LIVE STATS" HUD was
+ * removed in the redesign, but the integration stays so the data can be
+ * surfaced in a different way later (e.g. a visitors count in `Numbers`).
+ */
 import { useEffect, useState } from 'react'
 
 export type StatsPeriod = '1d' | '7d' | '30d'

@@ -1,263 +1,163 @@
 # AI Coding Agent Instructions
 
 ## Project Overview
-Personal portfolio website for Edvaldo Junior (ejunior95) — A React 19 + TypeScript + Vite 7 application showcasing professional experience, skills, projects, education, achievements, and a blog. The site features bilingual support (EN/PT-BR), a dark-themed retro developer aesthetic with the "Press Start 2P" pixel font, a full-screen video background, and client-side routing.
+Personal portfolio of Edvaldo Junior (ejunior95): a single-page React 19 + TypeScript + Vite 7 site showing experience, skills, projects, education and achievements, bilingual (EN/PT-BR).
+
+The design follows the **nestjs.com design language**, painted **green `#09ec42` on black** instead of Nest's red:
+- huge Manrope type, with Geist Mono for supporting text;
+- cards with a 1px gradient border, film grain and a faint corner grid;
+- sticky sections whose letters light up as you scroll;
+- stacked cards, logo marquees, and a flashlight effect over giant text.
+
+Animations use **GSAP + ScrollTrigger** (`@gsap/react`).
+
+There is **no router, no blog and no terminal**: everything lives on one page.
 
 - **Live URL**: https://ejunior95.com
-- **Version**: 2.0.0
 - **License**: MIT
 
 ## Architecture & Structure
 
-### Routing
-The app uses **React Router v7** (`react-router-dom`) with three routes defined in `main.tsx`:
-
-| Route | Component | Purpose |
-|-------|-----------|---------|
-| `/` | `AppContent` | Main portfolio SPA |
-| `/blog` | `BlogList` | Blog post listing |
-| `/blog/:slug` | `BlogPost` | Individual blog post |
-
-### Component Organization
-- All components are in `src/components/` with co-located CSS files (`Component.tsx` + `Component.css`)
-- Blog components are in `src/components/blog/`
-- Components export a default function (e.g., `export default ComponentName`)
-- Global state managed through React Context (`src/contexts/`)
-- Custom hooks in `src/hooks/` for reusable logic
-- Utility functions in `src/utils/`
-
-**Components receiving props from App.tsx** (data-driven):
-- `Header` — receives `onNavClick` and `onTerminalToggle` handlers
-- `Skills` — receives `skills` array
-- `Experience` — receives `experiences` array
-- `Education` — receives `education` array
-- `Terminal` — receives `isOpen` and `onClose`
-
-**Self-contained components** (use context/hooks internally, no props):
-- `Hero`, `StatsInfo`, `Projects`, `GitHubProjects`, `Certifications`, `Achievements`, `Contact`, `Footer`, `VideoBackground`, `AsciiDonut`
-
-### Full Component List (18 total)
-| Component | Section ID | Props | Purpose |
-|-----------|-----------|-------|---------|
-| Header | — | `onNavClick`, `onTerminalToggle` | Fixed navigation, language toggle, terminal button, mobile hamburger |
-| VideoBackground | — | none | Full-screen looping bg-grid.mp4 backdrop |
-| Hero | `#about` | none | Bio, tech stack icons, code block, AsciiDonut |
-| AsciiDonut | — | none | 3D rotating ASCII torus animation (~33 FPS) |
-| StatsInfo | — | none | Key metrics (experience, projects, level, location) + CTA button |
-| Skills | `#skills` | `skills` | 6 skill categories in grid with scroll reveal animation |
-| Experience | `#experience` | `experiences` | 7 jobs in vertical timeline with icons |
-| Projects | `#projects` | none | 3 project cards (EasyChat, DiscordIA, FormAI) with CRT monitor aesthetic |
-| GitHubProjects | — | none | Dynamic GitHub repos filtered by "portfolio" topic, cached 1hr |
-| Education | `#education` | `education` | 2 education cards |
-| Certifications | — | none | Google Coding + EF SET certs |
-| Achievements | — | none | 10 achievement cards (8 unlocked + 2 locked) with emoji icons |
-| Contact | `#contact` | none | Email, WhatsApp, LinkedIn, Maps cards |
-| Footer | — | none | Copyright line `<ejunior95 /> © YYYY` |
-| Terminal | — | `isOpen`, `onClose` | Draggable terminal emulator with 9+ commands, history, autocomplete |
-| BlogLayout | — | `children` | Wrapper for blog pages with header, back link, lang toggle |
-| BlogList | — | none | Lists all blog posts with date, tags, summary |
-| BlogPost | — | none | Renders Markdown post with metadata + Giscus comments |
-
-### Internationalization Pattern
-- All user-facing text comes from `src/i18n/translations.ts` — never hardcode strings
-- Two-language structure: `translations[language].section.key`
-- Translation key groups (~130 keys per language): `header`, `hero`, `stats`, `skills`, `experience`, `projects`, `education`, `certifications`, `achievements`, `contact`, `githubProjects`, `terminal`, `blog`
-- Use the `useLanguage()` hook to access current language:
-  ```tsx
-  const { language } = useLanguage()
-  const t = translations[language]
-  ```
-- Language toggle managed by `LanguageContext` — defaults to English (`'en'`)
-- Type: `type Language = 'en' | 'pt'`
-
-### Data Flow Architecture
-1. `main.tsx` wraps app in `LanguageProvider` + `StrictMode` + `BrowserRouter` with route definitions
-2. `App.tsx` exports `AppContent` (not a default `App`) and acts as the data controller:
-   - Constructs data arrays for experiences (7), skills (6 categories), and education (2)
-   - Translates content using `translations[language]`
-   - Provides `handleNavClick(e, targetId)` for smooth scroll navigation
-   - Provides `calculateDuration(startMonth, startYear, endMonth?, endYear?, lang?)` for tenure calculation
-   - Manages Terminal open/close state
-   - Passes data down to presentational components
-3. Some components (Projects, GitHubProjects, Certifications, Achievements, Contact, StatsInfo) manage their own data internally using context
-4. Blog components operate independently via React Router, using `blogLoader` utility
-
-**Important**: When adding new props-driven sections, define data structure in `App.tsx`. Self-contained sections that only need translations can use context directly.
-
-### Rendering Order in App.tsx
 ```
-VideoBackground → Header → Hero → StatsInfo → Skills → Experience → Projects → GitHubProjects → Education → Certifications → Achievements → Contact → Footer → Terminal (modal)
+src/
+  App.tsx                 AppContent: data controller + page composition
+  main.tsx                StrictMode → LanguageProvider → AppContent
+  components/             one section per file, co-located CSS (Foo.tsx + Foo.css)
+    ui/                   primitives: Button, Card, SectionHeading
+    motion/               effects: SplitText, ScrollRevealText, Marquee, SpotlightText, CountUp
+  contexts/
+    LanguageContext.tsx   LanguageProvider (component only)
+    useLanguage.ts        LanguageContext, type Language, useLanguage() hook
+  hooks/                  useScrollReveal, useBatchReveal, useCopyToClipboard, useGitHubRepos, useSiteStats
+  lib/gsap.ts             registers ScrollTrigger + useGSAP once; exports MOTION_OK
+  data/site.ts            SITE (email, phone, links), whatsappUrl(), NAV_ITEMS
+  i18n/translations.ts    every user-facing string, EN + PT
+  utils/                  text.ts (stripAccentMarkers, pad2), countryFlag.ts
+functions/api/stats.ts    Cloudflare Pages Function (Web Analytics proxy)
 ```
 
-### Custom Hooks
+> **Cloudflare stats:** `functions/api/stats.ts`, `useSiteStats` and `countryFlag` are kept on purpose for a future feature. No component displays them today. Do not delete them, and do not reintroduce the old stats HUD.
 
-**`useScrollReveal`** (`src/hooks/useScrollReveal.ts`):
-- Uses IntersectionObserver (threshold: 0.1, rootMargin: '0px', triggerOnce: true)
-- Returns `{ ref, isVisible }` — adds `scroll-visible`/`scroll-hidden` CSS classes
-- Used by: Skills, Experience, Projects, GitHubProjects, Education, Certifications, Achievements, Contact
+### Components (render order)
 
-**`useGitHubRepos`** (`src/hooks/useGitHubRepos.ts`):
-- Fetches repos from GitHub API filtered by `'portfolio'` topic
-- Excludes main showcase projects (easychat-landing-page, easy-chat, discordia, formai)
-- Caches in localStorage for 1 hour
-- Returns `{ repos, loading, error }`
+| Component | Anchor | Props | Purpose |
+|-----------|--------|-------|---------|
+| Header | — | `onNavClick` | Floating pill nav, EN/PT toggle, LinkedIn CTA, full-screen mobile menu |
+| Hero | `#top` | `onNavClick` | Giant name with per-word blur-in, mono lead, 2 CTAs, grid + green glow |
+| TechMarquee | — | none | Looping strip of technology logos |
+| About | `#about` | none | Scroll-revealed statement + bio + `developer.config.ts` code card |
+| Skills | `#skills` | `skills` | 6 cards fanned like a hand on desktop with a mouse; a grid elsewhere |
+| Interlude | — | none | 300vh section with a sticky 100vh stage; characters light up while scrolling |
+| Projects | `#projects` | none | Stacked sticky cards (EasyChat, DiscordIA, FormAI); data array inside the file |
+| GitHubProjects | — | none | Repos tagged `portfolio` (GitHub API, 1h cache); renders nothing if empty |
+| Experience | `#experience` | `experiences` | Bordered rows with period, company, role, description, "Current" badge |
+| Numbers | — | `companies` | Two-line statement + big animated counters |
+| Education | `#education` | `education` | Degrees and certifications as glow cards |
+| Achievements | — | none | Badge marquee (reverse direction) |
+| Contact | `#contact` | none | Display headline, CTAs, flashlight email (click copies), 4 contact channels |
+| Footer | — | `onNavClick` | Columns (brand, nav, contact, social) + giant faded wordmark; outside `<main>` |
 
-### Blog System
-- Blog posts are Markdown files in `content/blog/` with YAML frontmatter
-- `src/utils/blogLoader.ts` uses Vite's `import.meta.glob()` to load `.md` files
-- Frontmatter fields: `title`, `titleEn`, `date`, `tags`, `summary`, `summaryEn`, `slug`
-- Rendered with `react-markdown` + `remark-gfm` (GitHub Flavored Markdown)
-- Comments via `@giscus/react` (GitHub Discussions integration)
-- `BlogLayout` wraps blog pages with consistent header/footer
-- Functions: `getAllPosts()`, `getPostBySlug(slug)`
+```
+skip link → Header → main#main [ Hero → TechMarquee → About → Skills → Interlude → Projects →
+GitHubProjects → Experience → Numbers → Education → Achievements → Contact ] → Footer
+```
+
+### Data Flow
+1. `main.tsx` renders `<StrictMode><LanguageProvider><AppContent /></LanguageProvider></StrictMode>`.
+2. `App.tsx` exports `AppContent` and is the data controller:
+   - builds `experiences` (7), `skills` (6, each with an `id` that maps to an icon) and `education` (2 degrees + 2 certifications);
+   - `handleNavClick(e, targetId)`: smooth scroll (instant under reduced motion), then moves focus to the section;
+   - `calculateDuration(startMonth, startYear, endMonth?, endYear?)`: tenure text from `t.experience.year(s)/month(s)`;
+   - syncs `<html lang>` with the language and calls `ScrollTrigger.refresh()` after a switch.
+3. Self-contained sections read `translations[language]` through `useLanguage()`.
+4. Contact data (email, phone, links) and the nav list come from `src/data/site.ts`. Header and Footer both build their nav from `NAV_ITEMS`.
+
+### Internationalization
+- All text comes from `src/i18n/translations.ts`: `translations[language].group.key`. `en` and `pt` must mirror each other.
+- Groups: `header`, `hero`, `techMarquee`, `about`, `skills`, `interlude`, `projects`, `githubProjects`, `experience`, `numbers`, `education`, `achievements`, `contact`, `footer`.
+- `useLanguage` is imported from `src/contexts/useLanguage.ts`, **not** from `LanguageContext.tsx`.
+- **`*accent*` markers:** text rendered through `<SplitText>`, `<ScrollRevealText>` or `<Interlude>` may wrap words in asterisks to paint them green (`'Edvaldo Ramos *Junior*'`). Use `stripAccentMarkers()` when the same string is shown as plain text.
+
+### Animation Guidelines (GSAP)
+- Import `gsap`, `ScrollTrigger`, `useGSAP` and `MOTION_OK` from `src/lib/gsap.ts`. Never call `registerPlugin` elsewhere.
+- Every effect runs inside `useGSAP(..., { scope: ref })` **and** inside `gsap.matchMedia().add(MOTION_OK, ...)`. With `prefers-reduced-motion: reduce`, content shows in its final state.
+- **CSS owns the final layout.** GSAP only animates from an initial state (for example the Skills fan tweens the custom property `--fan` from 0 to 1). Never use `clearProps: 'all'`: it wipes the inline CSS variables React sets.
+- **Split text in JSX** with `<SplitText>`: an `.sr-only` full copy plus `aria-hidden` word/char spans. Do not use the GSAP SplitText plugin, because React must keep owning the DOM when the language changes.
+- Effects that depend on text need `dependencies: [text or language], revertOnUpdate: true`.
+- Call `ScrollTrigger.refresh()` whenever layout changes after mount. Today that happens:
+  - in `lib/gsap.ts` on `document.fonts.ready`;
+  - in `App.tsx` on language change;
+  - in `GitHubProjects` when the repos load.
+- **Sticky needs `overflow-x: clip`** on `.app`. `overflow: hidden` on any ancestor breaks `position: sticky`.
+- Sticky elements make unreliable triggers: use zero-height, non-sticky sentinels (see `Projects`).
+- Heavy effects only where they make sense:
+  - the Projects stack at `(min-width: 1025px) and (min-height: 700px)`;
+  - the Skills fan at `(min-width: 1025px) and (hover: hover)`.
+
+### Hooks
+- **`useBatchReveal(scopeRef, selector, deps?)`**: staggered blur-in of repeated items (cards, rows) via `ScrollTrigger.batch`. Use it for grids and lists.
+- **`useScrollReveal()`**: IntersectionObserver that toggles `scroll-visible`/`scroll-hidden`. Use it for simple one-block entrances (About grid).
+- **`useCopyToClipboard()`**: returns `{ copied, copy(text) }`. `copy` resolves to `false` when the clipboard is unavailable.
+- **`useGitHubRepos(user)`**: repos with the `portfolio` topic, excluding the featured projects, cached 1h in localStorage.
+- **`useSiteStats(period)`**: Cloudflare stats via `/api/stats`. No UI consumer for now.
+
+### Accessibility Baseline
+- Skip link to `#main`.
+- Accent `:focus-visible` ring everywhere.
+- Every section has `aria-labelledby` pointing to its title.
+- Mobile menu:
+  - `aria-expanded` / `aria-controls` on the toggle;
+  - the page becomes `inert` while it is open;
+  - Esc closes it and returns focus to the toggle.
+- Hover-only content (`.card__reveal`) is also shown on `:focus-visible` and on touch screens (`hover: none`).
+- The flashlight email is a `<button>` with an `aria-label` plus a `role="status"` live region.
 
 ## Development Workflows
 
-### Build & Run
 ```bash
-npm run dev      # Start Vite dev server
-npm run build    # tsc -b + vite build
-npm run lint     # ESLint check
-npm run preview  # Preview production build (localhost:4173)
+npm run dev        # Vite dev server
+npm run build      # tsc -b + vite build
+npm run lint       # ESLint (react-hooks v7 compiler rules + react-refresh)
+npm run preview    # preview the production build
+npm run dev:pages  # build + wrangler pages dev (serves functions/api/stats)
 ```
 
-### Adding New Content
-
-**New Section Component**:
-1. Create `src/components/NewSection.tsx` and `NewSection.css`
-2. Add translation keys to `src/i18n/translations.ts` for both `en` and `pt`
-3. If data-driven: build data array in `App.tsx` and pass as props
-4. If self-contained: use `useLanguage()` context directly in component
-5. Use `useScrollReveal()` hook for entrance animations
-6. Import and render in `App.tsx` in the correct position
-7. Add navigation link in `Header.tsx` (if navigable)
-8. Add section ID for smooth scroll support
-
-**New Blog Post**:
-1. Create `content/blog/post-slug.md` with frontmatter (`title`, `titleEn`, `date`, `tags`, `summary`, `summaryEn`, `slug`)
-2. Posts are automatically discovered via Vite glob import — no registration needed
-
-**Smooth Scroll Integration**:
-All internal navigation uses `handleNavClick` from `App.tsx`:
-```tsx
-<a href="#section" onClick={(e) => handleNavClick(e, 'section')}>
-```
+**New section:** follow [component-pattern.instructions.md](instructions/component-pattern.instructions.md) or the `new-section` skill.
+1. Create `Foo.tsx` + `Foo.css` and add EN+PT keys.
+2. Render it in `App.tsx`.
+3. If it is navigable, add it to `NAV_ITEMS`.
 
 ## Code Conventions
-
-### TypeScript Patterns
-- Use `interface` for props, not `type` (e.g., `interface HeaderProps`)
-- React 19 types: `import type { ReactNode } from 'react'`
-- Strict mode enabled — `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`
-- Target: ES2022, module: ESNext, verbatimModuleSyntax enabled
-
-### Component Structure
-```tsx
-import { useLanguage } from '../contexts/LanguageContext'
-import { translations } from '../i18n/translations'
-import { useScrollReveal } from '../hooks/useScrollReveal'
-import './ComponentName.css'
-
-interface ComponentProps {
-  data: DataType[]
-}
-
-function ComponentName({ data }: ComponentProps) {
-  const { language } = useLanguage()
-  const t = translations[language].section
-  const { ref, isVisible } = useScrollReveal()
-  
-  return (
-    <section id="section-id" className="section" ref={ref}>
-      {/* Component content */}
-    </section>
-  )
-}
-
-export default ComponentName
-```
-
-### Icon Libraries
-Three icon libraries are used — pick consistently:
-- **lucide-react**: UI icons — `Clock`, `MapPin`, `Mail`, `Phone`, `Linkedin`, `ExternalLink`, `ScrollText`, `Globe`
-- **react-icons**: Tech brand icons — `SiJavascript`, `SiTypescript`, `SiReact`, `SiAngular`, `SiDocker`, `SiKubernetes`
-- **@radix-ui/react-icons**: Available but not heavily used currently
-
-### CSS Styling & Theme
-
-**Color Palette**:
-| Color | Hex | Usage |
-|-------|-----|-------|
-| Background | `#0a0a0a` | Page background |
-| Black | `#000` | Container backgrounds |
-| Dark Gray | `#1a1a1a` | Borders |
-| Gray | `#a2a2a2` | Secondary text, comments |
-| Neon Green | `#09ec42` | Primary accent — highlights, hover, links, tags |
-| White | `#fff` | Primary text |
-
-**Code Block Syntax Colors** (Hero section):
-- Comments: `#a2a2a2` | Keywords: `#ff79c6` (pink) | Variables: `#09ec42` (green)
-- Properties: `#8be9fd` (cyan) | Strings: `#f1fa8c` (yellow) | Numbers: `#bd93f9` (purple)
-
-**Responsive Breakpoints** (5 levels):
-- `1400px+` — max-width 1600px
-- `1200px` — Notebook/tablet (reduced padding)
-- `1024px` — Tablet adjustments
-- `768px` — Mobile large (single column layouts)
-- `480px` — Mobile small (compact spacing)
-
-**Design Patterns**:
-- Code-aesthetic UI: brackets `{ }`, comments `//`, angle brackets `< />`, parens `( )`
-- CRT monitor-styled project previews
-- Retro "Press Start 2P" pixel font (Google Fonts)
-- Each component styles its own elements — no global component styles
-- Hover effects: green border highlights, `translateY(-2px)` lifts
-- Scroll reveal animations via `useScrollReveal` hook
+- `interface` for props. React 19 without `React.FC`. Type-only imports use `import type`, because `verbatimModuleSyntax` is on.
+- **`.tsx` files export components only** (`react-refresh/only-export-components`). Hooks, contexts and constants go in `.ts` files; type exports are fine.
+- Strict TS: `noUnusedLocals`, `noUnusedParameters`.
+- Class names follow BEM-ish `block__element--modifier` scoped to the component (`.project-card__title`).
+- Icons:
+  - **lucide-react** for UI icons (`ArrowUpRight`, `MapPin`, `Mail`…);
+  - **react-icons/si** for brand logos (`SiReact`, `SiGithub`…).
+- Theme, tokens and breakpoints: see [css-theme.instructions.md](instructions/css-theme.instructions.md).
 
 ## Key Files
-
-- [src/App.tsx](src/App.tsx) — Main data orchestration, `AppContent` export, `handleNavClick`, `calculateDuration`
-- [src/main.tsx](src/main.tsx) — Entry point, `BrowserRouter` + routes (`/`, `/blog`, `/blog/:slug`)
-- [src/contexts/LanguageContext.tsx](src/contexts/LanguageContext.tsx) — Language state (`'en' | 'pt'`), `useLanguage()` hook, `toggleLanguage()`
-- [src/i18n/translations.ts](src/i18n/translations.ts) — All translatable content (~130 keys per language)
-- [src/hooks/useScrollReveal.ts](src/hooks/useScrollReveal.ts) — IntersectionObserver scroll animation hook
-- [src/hooks/useGitHubRepos.ts](src/hooks/useGitHubRepos.ts) — GitHub API fetch with localStorage caching
-- [src/utils/blogLoader.ts](src/utils/blogLoader.ts) — Markdown blog loader with frontmatter parsing
-- [src/components/Header.tsx](src/components/Header.tsx) — Navigation pattern reference (desktop + mobile hamburger)
-- [src/components/Terminal.tsx](src/components/Terminal.tsx) — Interactive terminal emulator (draggable, 9+ commands)
-- [src/index.css](src/index.css) — Global styles, font import, root color scheme, scroll reveal classes
-- [src/App.css](src/App.css) — Main layout, responsive breakpoints
-- [package.json](package.json) — React 19.2, Vite 7.2, TypeScript 5.9, React Router 7.13
+- [src/App.tsx](../src/App.tsx): data arrays, `handleNavClick`, `calculateDuration`, page order
+- [src/index.css](../src/index.css): design tokens, base styles, utilities (`.container`, `.section`, `.sr-only`, split text, scroll reveal)
+- [src/lib/gsap.ts](../src/lib/gsap.ts): GSAP setup and `MOTION_OK`
+- [src/components/ui/Card.tsx](../src/components/ui/Card.tsx): the Nest-style card (variants `default`, `glow-green`, `glow-mint`, `glow-gray`)
+- [src/components/Projects.tsx](../src/components/Projects.tsx): reference for sticky + scrubbed ScrollTrigger
+- [src/components/Interlude.tsx](../src/components/Interlude.tsx): reference for the 300vh sticky character reveal
+- [src/data/site.ts](../src/data/site.ts): contact data and nav items
+- [src/i18n/translations.ts](../src/i18n/translations.ts): all copy
 
 ## Dependencies
+- Runtime: `react`/`react-dom` ^19.2, `gsap` ^3.15, `@gsap/react` ^2.1, `lucide-react`, `react-icons`.
+- Dev: `typescript` ~5.9, `vite` ^7, `@vitejs/plugin-react`, `eslint` 9 (+ `eslint-plugin-react-hooks` v7, `eslint-plugin-react-refresh`).
+- Fonts: Manrope + Geist Mono, loaded from Google Fonts in `index.html`.
 
-### Core
-- `react` / `react-dom` ^19.2.0
-- `react-router-dom` ^7.13.1
-- `react-markdown` ^10.1.0
-- `remark-gfm` ^4.0.1
-- `@giscus/react` ^3.1.0
-- `lucide-react` ^0.563.0
-- `react-icons` ^5.5.0
-- `@radix-ui/react-icons` ^1.3.2
-- `@radix-ui/themes` ^3.3.0
-
-### Dev
-- `typescript` ~5.9.3
-- `vite` ^7.2.4
-- `@vitejs/plugin-react` ^5.1.1
-- `eslint` ^9.39.1
-
-## Common Pitfalls to Avoid
-
-1. **Never hardcode user-facing strings** — always use translation keys
-2. **Always provide both EN and PT translations** when adding content
-3. **Use React 19 syntax** — no legacy patterns (e.g., `React.FC` is deprecated)
-4. **Import order**: contexts → translations → hooks → styles
-5. **Accent color is `#09ec42`** (neon green) — not any other green
-6. **App exports `AppContent`** as a named function, not `export default App`
-7. **Not all components receive props** — check the component table above before assuming data flow
-8. **Section titles use code-aesthetic brackets** — each section has its own style (e.g., `{ skills }`, `[ experience ]`, `@ projects`, `< education />`, `/* certifications */`, `// achievements`, `( contact )`)
-9. **Blog posts are auto-discovered** — just add a `.md` file to `content/blog/` with proper frontmatter
-10. **Use `useScrollReveal` hook** for entrance animations on new sections
-11. **Navigation includes `/blog` route** — it's a React Router link, not a smooth scroll anchor
+## Common Pitfalls
+1. Never hardcode user-facing strings. Always add EN **and** PT.
+2. The accent is `#09ec42` (`var(--color-accent)`), never another green.
+3. Do not bring back the retro identity: no pixel font, no CRT frames, no ASCII art, no bracket titles (`{ skills }`), no video background.
+4. Do not wrap sticky sections in `overflow: hidden` containers.
+5. Every animation must degrade to the final state under reduced motion, and must not hide content on touch screens.
+6. `useLanguage` comes from `contexts/useLanguage`.
+7. App exports `AppContent`, not a default `App`.
+8. After async content or a layout change, refresh ScrollTrigger.

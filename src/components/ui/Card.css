@@ -1,0 +1,141 @@
+.card {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  color: inherit;
+}
+
+/* 1px gradient border: the padding ring shows this background. */
+.card__border {
+  height: 100%;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(to top, #1a1a1a, #5f5f5f);
+}
+
+.card__container {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) - 1px);
+  background: linear-gradient(to bottom, var(--card-top), #0e0e0e);
+  transition: --card-top 0.3s var(--ease-in-out);
+}
+
+/* Film grain (inline SVG noise — no image asset needed) */
+.card__container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.18;
+}
+
+/* Faint 6×6 grid that fades out from the top-right corner */
+.card__container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#b8b8b8 1px, transparent 1px, transparent calc(100% - 1px), #b8b8b8 calc(100% - 1px)),
+    linear-gradient(90deg, #b8b8b8 1px, transparent 1px, transparent calc(100% - 1px), #b8b8b8 calc(100% - 1px));
+  background-size: 16.6667% 16.6667%;
+  opacity: 0.05;
+  -webkit-mask-image: radial-gradient(circle at top right, #000 0%, transparent 60%);
+  mask-image: radial-gradient(circle at top right, #000 0%, transparent 60%);
+}
+
+.card__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 2rem;
+}
+
+/* Interactive cards */
+.card--interactive {
+  cursor: pointer;
+}
+
+.card--interactive:hover .card__container,
+.card--interactive:focus-visible .card__container {
+  --card-top: #353535;
+}
+
+.card--interactive:focus-visible {
+  outline-offset: 4px;
+}
+
+/* Glow variants: a radial light bleeding from the top-right corner */
+.card--glow-green .card__container {
+  background: radial-gradient(
+    circle at top right,
+    #09ec42 0%,
+    #07c236 5%,
+    #05962a 9%,
+    #046a1e 15%,
+    #023f12 21%,
+    #011f09 27%,
+    #050705 34%
+  );
+}
+
+.card--glow-mint .card__container {
+  background: radial-gradient(
+    circle at top right,
+    #5dffb6 0%,
+    #4bd496 5%,
+    #39a874 9%,
+    #287c55 15%,
+    #175036 21%,
+    #0b2a1c 27%,
+    #050705 34%
+  );
+}
+
+.card--glow-gray .card__container {
+  background: radial-gradient(
+    circle at top right,
+    #9a9a9a 0%,
+    #7a7a7a 5%,
+    #4a4a4a 9%,
+    #1f1f1f 15%,
+    #070707 21%
+  );
+}
+
+/* Content revealed on hover / keyboard focus, always visible on touch */
+.card__reveal {
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity 0.2s var(--ease-in-out),
+    filter 0.2s var(--ease-in-out);
+}
+
+.card:hover .card__reveal,
+.card:focus-within .card__reveal,
+.card:focus-visible .card__reveal {
+  opacity: 1;
+  filter: blur(0);
+  transition-delay: 0.1s;
+}
+
+@media (hover: none) {
+  .card__reveal {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .card__content {
+    padding: 1.5rem;
+  }
+}

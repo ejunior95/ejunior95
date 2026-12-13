@@ -1,105 +1,138 @@
-import { useState } from 'react'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
+import { gsap, useGSAP, MOTION_OK } from '../lib/gsap'
+import { NAV_ITEMS, SITE } from '../data/site'
+import Button from './ui/Button'
 import './Header.css'
 
 interface HeaderProps {
   onNavClick: (e: React.MouseEvent<HTMLElement>, targetId: string) => void
-  onTerminalToggle: () => void
 }
 
-function Header({ onNavClick, onTerminalToggle }: HeaderProps) {
+function Header({ onNavClick }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { language, toggleLanguage } = useLanguage()
+  const t = translations[language].header
+  const menuRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
 
-  const toggleMenu = () => {
-    setMenuOpen(!menuOpen)
-  }
-
-  const closeMenu = () => {
-    setMenuOpen(false)
-  }
+  const links = NAV_ITEMS.map(item => ({ id: item.id, label: t[item.labelKey] }))
 
   const handleClick = (e: React.MouseEvent<HTMLElement>, targetId: string) => {
-    closeMenu()
+    setMenuOpen(false)
     onNavClick(e, targetId)
   }
 
-  const t = translations[language].header
+  // While the mobile menu is open: lock scroll, make the page inert, Esc closes.
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const page = document.querySelectorAll<HTMLElement>('main, .site-footer')
+    page.forEach(el => { el.inert = true })
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    menuRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      page.forEach(el => { el.inert = false })
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
+  // Growing back to desktop closes the mobile menu.
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1025px)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setMenuOpen(false)
+    }
+    desktop.addEventListener('change', onChange)
+    return () => desktop.removeEventListener('change', onChange)
+  }, [])
+
+  useGSAP(
+    () => {
+      if (!menuOpen) return
+      gsap.matchMedia().add(MOTION_OK, () => {
+        gsap.fromTo(
+          '.mobile-menu__link',
+          { rotation: 25, opacity: 0, transformOrigin: '0% 100%' },
+          { rotation: 0, opacity: 1, duration: 0.5, stagger: 0.07, delay: 0.1, ease: 'power3.out' }
+        )
+      })
+    },
+    { scope: menuRef, dependencies: [menuOpen], revertOnUpdate: true }
+  )
 
   return (
-    <>
-      {/* Header - Desktop View */}
-      <header className="desktop-header">
-        <div className="logo" onClick={(e) => handleClick(e, 'about')}>
-          &lt;e<span className="highlight">95</span>/&gt;
-        </div>
+    <header className={`site-header${menuOpen ? ' is-menu-open' : ''}`}>
+      <div className="site-header__panel">
+        <a href="#top" className="site-header__logo" onClick={(e) => handleClick(e, 'top')} aria-label={t.home}>
+          ejunior<span className="accent">95</span>
+        </a>
 
-        <nav className="nav">
-          <a href="#about" onClick={(e) => handleClick(e, 'about')}>{t.aboutMe}</a>
-          <a href="#skills" onClick={(e) => handleClick(e, 'skills')}>{t.skills}</a>
-          <a href="#experience" onClick={(e) => handleClick(e, 'experience')}>{t.experience}</a>
-          <a href="#projects" onClick={(e) => handleClick(e, 'projects')}>{t.projects}</a>
-          <a href="#education" onClick={(e) => handleClick(e, 'education')}>{t.education}</a>
-          <a href="#contact" onClick={(e) => handleClick(e, 'contact')}>{t.contact}</a>
-          <a href="/blog" className="nav-blog-link">BLOG</a>
+        <nav className="site-header__nav" aria-label={t.navLabel}>
+          {links.map(link => (
+            <a key={link.id} href={`#${link.id}`} onClick={(e) => handleClick(e, link.id)}>
+              {link.label}
+            </a>
+          ))}
         </nav>
 
-        <div className="header-actions">
-          <button className="terminal-btn" onClick={onTerminalToggle} title="Terminal">
-            &gt;_
-          </button>
-          <button className="lang-toggle" onClick={toggleLanguage} title={language === 'pt' ? 'English (EN)' : 'Português (Brasil)'}>
-            {language === 'pt' ? 'EN' : 'PT-BR'}
-          </button>
-          <a href="https://www.linkedin.com/in/deved-jr100" target="_blank" rel="noopener noreferrer" className="enroll-btn">
-            {'()'} =&gt; {'{ '+ t.linkedin + ' }'}
-          </a>
-        </div>
-      </header>
-
-      {/* Header - Mobile View */}
-      <header className="mobile-header">
-        <div className="logo" onClick={(e) => handleClick(e, 'about')}>
-          &lt;e<span className="highlight">95</span>/&gt;
-        </div>
-        
-        <div className="mobile-controls">
-          {/* Terminal Button */}
-          <button className="terminal-btn" onClick={onTerminalToggle} title="Terminal">
-            &gt;_
-          </button>
-          {/* Language Toggle Button */}
-          <button className="lang-toggle mobile-lang-toggle" onClick={toggleLanguage} title={language === 'pt' ? 'English (EN)' : 'Português (Brasil)'}>
-            {language === 'pt' ? 'EN' : 'PT-BR'}
-          </button>
-          
-          {/* Hamburger Button */}
-          <button 
-            className={`hamburger ${menuOpen ? 'active' : ''}`} 
-            onClick={toggleMenu}
-            aria-label="Toggle menu"
+        <div className="site-header__actions">
+          <button
+            type="button"
+            className="lang-toggle"
+            onClick={toggleLanguage}
+            aria-label={t.switchLanguage}
+            title={t.switchLanguage}
           >
-            <span className="hamburger-line"></span>
-            <span className="hamburger-line"></span>
-            <span className="hamburger-line"></span>
+            {language === 'pt' ? 'EN' : 'PT'}
+          </button>
+          <Button href={SITE.linkedin} external size="sm" className="site-header__cta">
+            {t.linkedin}
+          </Button>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? t.closeMenu : t.openMenu}
+            onClick={() => setMenuOpen(open => !open)}
+          >
+            <span className="menu-toggle__line" />
+            <span className="menu-toggle__line" />
           </button>
         </div>
+      </div>
 
-        <nav className={`nav ${menuOpen ? 'nav-open' : ''}`}>
-          <a href="#about" onClick={(e) => handleClick(e, 'about')}>{t.aboutMe}</a>
-          <a href="#skills" onClick={(e) => handleClick(e, 'skills')}>{t.skills}</a>
-          <a href="#experience" onClick={(e) => handleClick(e, 'experience')}>{t.experience}</a>
-          <a href="#projects" onClick={(e) => handleClick(e, 'projects')}>{t.projects}</a>
-          <a href="#education" onClick={(e) => handleClick(e, 'education')}>{t.education}</a>
-          <a href="#contact" onClick={(e) => handleClick(e, 'contact')}>{t.contact}</a>
-          <a href="/blog" className="nav-blog-link">BLOG</a>
-          <a href="https://www.linkedin.com/in/deved-jr100" target="_blank" rel="noopener noreferrer" className="enroll-btn">
-              {'()'} =&gt; {'{ '+ t.linkedin + ' }'}
-          </a>
+      <div id="mobile-menu" ref={menuRef} className="mobile-menu" inert={!menuOpen}>
+        <nav aria-label={t.navLabel}>
+          <ul className="mobile-menu__list">
+            {links.map(link => (
+              <li key={link.id}>
+                <a className="mobile-menu__link" href={`#${link.id}`} onClick={(e) => handleClick(e, link.id)}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
-      </header>
-    </>
+        <div className="mobile-menu__footer">
+          <Button href={SITE.linkedin} external>{t.linkedin}</Button>
+        </div>
+      </div>
+    </header>
   )
 }
 
