@@ -17,7 +17,7 @@
   margin-inline: auto;
   padding: 0.625rem 0.625rem 0.625rem 1.5rem;
   border-radius: var(--radius-panel);
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(169, 169, 169, 0.2);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   pointer-events: auto;
