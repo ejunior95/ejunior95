@@ -4,52 +4,53 @@
   align-items: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding-block: calc(var(--header-h) + 3rem) 6rem;
+  padding-block: calc(var(--hero-frame) + var(--header-h) + 2rem) calc(var(--hero-frame) + 5rem);
   overflow: hidden;
 }
 
+/* Rounded panel inset from the viewport: the page background around it
+   reads as a black border. The <Aurora> canvas fades in over this CSS
+   approximation of it, which also stays as the fallback without WebGL. */
 .hero__bg {
   position: absolute;
-  inset: 0;
+  inset: var(--hero-frame);
   z-index: -1;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background:
+    radial-gradient(70% 75% at 0% 0%, rgba(10, 110, 43, 0.85), transparent 70%),
+    radial-gradient(60% 70% at 100% 0%, rgba(10, 110, 43, 0.6), transparent 70%),
+    radial-gradient(40% 60% at 50% 100%, rgba(10, 110, 43, 0.65), transparent 75%),
+    var(--color-bg);
   pointer-events: none;
 }
 
-/* 50px grid fading out from the centre */
-.hero__grid {
+/* Film grain: gray noise blended over the light, jittered in steps. */
+.hero__grain {
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 50px 50px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 25%, transparent 75%);
+  inset: -160px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.25' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2 0 0 0 -0.5 2 0 0 0 -0.5 2 0 0 0 -0.5 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.28;
+  animation: hero-grain 1s steps(5) infinite;
 }
 
-/* Slow-moving green horizon glow */
-.hero__glow {
-  position: absolute;
-  left: 50%;
-  bottom: -32vmax;
-  width: 90vmax;
-  height: 56vmax;
-  border-radius: 50%;
-  translate: -50% 0;
-  background: radial-gradient(closest-side, rgba(9, 236, 66, 0.3), rgba(9, 236, 66, 0.07) 55%, transparent);
-  filter: blur(40px);
-  animation: hero-glow 18s var(--ease-in-out) infinite alternate;
-}
-
-@keyframes hero-glow {
-  from {
-    transform: translateX(-6%) scale(1);
-    opacity: 0.75;
+@keyframes hero-grain {
+  0%,
+  100% {
+    transform: translate(0, 0);
   }
-  to {
-    transform: translateX(6%) scale(1.12);
-    opacity: 1;
+  20% {
+    transform: translate(-80px, -53px);
+  }
+  40% {
+    transform: translate(-53px, -80px);
+  }
+  60% {
+    transform: translate(-120px, -40px);
+  }
+  80% {
+    transform: translate(-27px, -107px);
   }
 }
 
@@ -100,8 +101,22 @@
   font-size: var(--fs-hero);
   font-weight: 500;
   line-height: 0.95;
+}
+
+/* Two lines of equal width: "Edvaldo" is scaled up to span the surnames.
+   The ratio depends on the glyph widths of the text in Manrope, so it has
+   to be measured again if the name, font, weight or tracking changes. */
+.hero__name-first,
+.hero__name-last {
+  display: block;
+  /* Set per line: an inherited em value would keep the h1's pixel size. */
   letter-spacing: -0.045em;
-  text-wrap: balance;
+  white-space: nowrap;
+}
+
+.hero__name-first {
+  font-size: 1.724em;
+  line-height: 0.9;
 }
 
 .hero__lead {
@@ -123,6 +138,10 @@
 }
 
 @media (max-width: 480px) {
+  .hero__bg {
+    border-radius: var(--radius-md);
+  }
+
   .hero__eyebrow {
     gap: 0.5rem;
     padding: 0.5rem 0.875rem;
@@ -137,7 +156,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__glow,
+  .hero__grain,
   .hero__status {
     animation: none;
   }

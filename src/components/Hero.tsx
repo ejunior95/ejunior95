@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 import { gsap, useGSAP, MOTION_OK } from '../lib/gsap'
+import Aurora from './motion/Aurora'
 import SplitText from './motion/SplitText'
 import Button from './ui/Button'
 import './Hero.css'
@@ -15,6 +16,8 @@ function Hero({ onNavClick }: HeroProps) {
   const { language } = useLanguage()
   const t = translations[language].hero
   const ref = useRef<HTMLElement>(null)
+  // The first name is set larger, spanning the same width as the surnames below.
+  const [firstName, ...surnames] = t.name.split(' ')
 
   // Intro: eyebrow → name word by word (blur-in) → lead and buttons.
   useGSAP(
@@ -33,8 +36,8 @@ function Hero({ onNavClick }: HeroProps) {
   return (
     <section id="top" className="hero" ref={ref}>
       <div className="hero__bg" aria-hidden="true">
-        <div className="hero__grid" />
-        <div className="hero__glow" />
+        <Aurora />
+        <div className="hero__grain" />
       </div>
 
       <div className="container hero__inner">
@@ -43,7 +46,12 @@ function Hero({ onNavClick }: HeroProps) {
           {t.eyebrow}
         </p>
         <h1 className="hero__title">
-          <SplitText text={t.name} />
+          <span className="hero__name-first">
+            <SplitText text={firstName} />
+          </span>{' '}
+          <span className="hero__name-last">
+            <SplitText text={surnames.join(' ')} />
+          </span>
         </h1>
         <p className="hero__lead">{t.lead}</p>
         <div className="hero__actions">

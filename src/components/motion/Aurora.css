@@ -1,0 +1,23 @@
+.aurora {
+  position: absolute;
+  inset: 0;
+}
+
+/* Rendered at reduced resolution and stretched: the light is soft anyway. */
+.aurora__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+}
+
+.aurora__canvas.is-ready {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora__canvas {
+    transition: none;
+  }
+}

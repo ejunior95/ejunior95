@@ -10,8 +10,12 @@ interface HeaderProps {
   onNavClick: (e: React.MouseEvent<HTMLElement>, targetId: string) => void
 }
 
+/** Scrolled less than this (px), the pill rests inside the hero's framed panel. */
+const DOCK_THRESHOLD = 8
+
 function Header({ onNavClick }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [docked, setDocked] = useState(() => window.scrollY < DOCK_THRESHOLD)
   const { language, toggleLanguage } = useLanguage()
   const t = translations[language].header
   const menuRef = useRef<HTMLDivElement>(null)
@@ -49,6 +53,13 @@ function Header({ onNavClick }: HeaderProps) {
     }
   }, [menuOpen])
 
+  useEffect(() => {
+    const onScroll = () => setDocked(window.scrollY < DOCK_THRESHOLD)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   // Growing back to desktop closes the mobile menu.
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1025px)')
@@ -74,7 +85,7 @@ function Header({ onNavClick }: HeaderProps) {
   )
 
   return (
-    <header className={`site-header${menuOpen ? ' is-menu-open' : ''}`}>
+    <header className={`site-header${docked ? ' is-docked' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
       <div className="site-header__panel">
         <a href="#top" className="site-header__logo" onClick={(e) => handleClick(e, 'top')} aria-label={t.home}>
           ejunior<span className="accent">95</span>

@@ -58,6 +58,8 @@
   --gutter: clamp(1rem, 5vw, 5rem);
   --section-space: clamp(6rem, 12vw, 10rem);
   --header-h: 6rem;
+  /* Black border around the hero's rounded panel */
+  --hero-frame: clamp(0.75rem, 2.5vw, 2.5rem);
 
   /* Motion */
   --ease-out: cubic-bezier(0, 0, 0.2, 1);

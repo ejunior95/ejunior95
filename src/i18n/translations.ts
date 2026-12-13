@@ -70,6 +70,7 @@ export const translations = {
       easyChatDescription: 'The secure, plug-and-play AI Chat Widget for React. Add a ChatGPT-powered assistant to your application in seconds, without exposing your API Keys.',
       discordiaDescription: 'A contentious chat between the leading AIs on the market, competing for the best answer to your questions! A digital arena where multiple AIs compete in real time.',
       formaiDescription: 'Generate form fields and validations (React, Vue, Angular) from natural language prompts. Stop wasting time hunting for validation regex or manually building complex validation logic.',
+      estudaiDescription: 'An AI-powered learning platform that personalizes education and provides adaptive assessments, with study materials attached.',
       comingSoon: 'Screenshot coming soon'
     },
     githubProjects: {
@@ -253,6 +254,7 @@ export const translations = {
       easyChatDescription: 'O Widget de Chat IA seguro e plug-and-play para React. Adicione um assistente baseado em ChatGPT à sua aplicação em segundos, sem expor suas chaves de API.',
       discordiaDescription: 'Um chat contencioso entre as principais IAs do mercado, competindo pela melhor resposta às suas perguntas! Uma arena digital onde múltiplas IAs competem em tempo real.',
       formaiDescription: 'Gere campos de formulário e validações (React, Vue, Angular) a partir de prompts em linguagem natural. Pare de perder tempo procurando regex de validação ou construindo manualmente lógica de validação complexa.',
+      estudaiDescription: 'Uma plataforma de aprendizado com IA que personaliza a educação e fornece avaliações adaptativas, de acordo com o material de estudo anexado.',
       comingSoon: 'Captura de tela em breve'
     },
     githubProjects: {

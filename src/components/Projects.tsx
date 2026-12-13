@@ -11,6 +11,7 @@ import Card from './ui/Card'
 import SectionHeading from './ui/SectionHeading'
 import DiscordiaImg from '../assets/discordia-preview.png'
 import EasyChatImg from '../assets/easychat-preview.png'
+import EstudaiImg from '../assets/estudai-preview.jpg'
 import './Projects.css'
 
 type LinkKind = 'website' | 'github' | 'npm'
@@ -18,13 +19,24 @@ type LinkKind = 'website' | 'github' | 'npm'
 interface Project {
   id: string
   name: string
-  descriptionKey: 'easyChatDescription' | 'discordiaDescription' | 'formaiDescription'
+  descriptionKey: 'estudaiDescription' | 'easyChatDescription' | 'discordiaDescription' | 'formaiDescription'
   image?: string
   tags: string[]
   links: { kind: LinkKind; href: string }[]
 }
 
 const PROJECTS: Project[] = [
+  {
+    id: 'estudai',
+    name: 'EstudAI',
+    descriptionKey: 'estudaiDescription',
+    image: EstudaiImg,
+    tags: ['React', 'TypeScript', 'Deepseek', 'Security', 'NestJS'],
+    links: [
+      { kind: 'website', href: 'https://estudai.dev/' },
+      { kind: 'github', href: 'https://github.com/ejunior95/estudai-front' },
+    ]
+  },
   {
     id: 'easychat',
     name: 'EasyChat',
