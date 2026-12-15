@@ -6,6 +6,7 @@ import { gsap, useGSAP, MOTION_OK } from '../lib/gsap'
 import Aurora from './motion/Aurora'
 import SplitText from './motion/SplitText'
 import Button from './ui/Button'
+import avatar from '../assets/avatar.webp'
 import './Hero.css'
 
 interface HeroProps {
@@ -42,7 +43,10 @@ function Hero({ onNavClick }: HeroProps) {
 
       <div className="container hero__inner">
         <p className="hero__eyebrow">
-          <span className="hero__status" aria-hidden="true" />
+          <span className="hero__avatar" aria-hidden="true">
+            <img src={avatar} alt="" width={96} height={96} />
+            <span className="hero__status" />
+          </span>
           {t.eyebrow}
         </p>
         <h1 className="hero__title">

@@ -7,11 +7,98 @@
   text-wrap: pretty;
 }
 
+/* Portrait on the left; bio and code card stacked on the right */
 .about__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
+}
+
+.about__details {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* Portrait: the Card supplies the gradient border and the rounded frame */
+.about .about__portrait {
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+.about .about__portrait-content {
+  padding: 0;
+}
+
+.about__figure {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.about__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Tones the daylight photo down a touch so it sits on the dark page */
+  filter: saturate(0.92) contrast(1.04) brightness(0.94);
+}
+
+/* The bottom of the photo fades into the page, under the caption */
+.about__figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 45%, transparent) 26%,
+    transparent 52%
+  );
+  pointer-events: none;
+}
+
+.about__caption {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.about__name {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Same treatment as the section eyebrows: mono, uppercase, green dot.
+   In narrow frames the role wraps, so the dot sits on the first line. */
+.about__role {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-eyebrow);
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.about__role::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  margin-top: calc((1.5em - 6px) / 2);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px var(--color-accent);
 }
 
 .about__bio {
@@ -109,9 +196,44 @@
   color: rgba(255, 255, 255, 0.55);
 }
 
+/* Tablet: portrait beside the bio, code card full width below */
 @media (max-width: 1024px) {
   .about__grid {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    grid-template-areas:
+      'portrait bio'
+      'code code';
+  }
+
+  .about__details {
+    display: contents;
+  }
+
+  .about .about__portrait {
+    grid-area: portrait;
+  }
+
+  .about__bio {
+    grid-area: bio;
+  }
+
+  .about .code-card {
+    grid-area: code;
+  }
+}
+
+/* Mobile: one column; the portrait is capped so it never fills the screen */
+@media (max-width: 768px) {
+  .about__grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'portrait'
+      'bio'
+      'code';
+  }
+
+  .about .about__portrait {
+    width: min(100%, 26rem);
   }
 }
 

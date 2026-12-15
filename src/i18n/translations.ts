@@ -41,7 +41,10 @@ export const translations = {
       codeExperience: '+10 years',
       codeStatus: 'working',
       copy: 'Copy',
-      copied: 'Copied!'
+      copied: 'Copied!',
+      photoAlt: 'Portrait of Edvaldo Ramos Junior',
+      photoName: 'Edvaldo Junior',
+      photoRole: 'Senior Fullstack Developer'
     },
     skills: {
       eyebrow: 'Skills',
@@ -225,7 +228,10 @@ export const translations = {
       codeExperience: '+10 anos',
       codeStatus: 'trabalhando',
       copy: 'Copiar',
-      copied: 'Copiado!'
+      copied: 'Copiado!',
+      photoAlt: 'Retrato de Edvaldo Ramos Junior',
+      photoName: 'Edvaldo Junior',
+      photoRole: 'Desenvolvedor Fullstack Sênior'
     },
     skills: {
       eyebrow: 'Skills',

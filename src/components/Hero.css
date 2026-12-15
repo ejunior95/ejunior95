@@ -65,7 +65,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.5rem 1rem;
+  /* The avatar hugs the left end of the pill */
+  padding: 0.3125rem 1rem 0.3125rem 0.3125rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.04);
   box-shadow: inset 0 0 0 1px var(--color-border-soft);
@@ -74,10 +75,28 @@
   color: var(--color-text-muted);
 }
 
-.hero__status {
-  width: 8px;
-  height: 8px;
+.hero__avatar {
+  position: relative;
   flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.hero__avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* "Online" badge on the avatar, cut out of it by a ring of page color */
+.hero__status {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-bg);
   border-radius: 50%;
   background: var(--color-accent);
   animation: hero-pulse 2s var(--ease-out) infinite;
@@ -144,9 +163,14 @@
 
   .hero__eyebrow {
     gap: 0.5rem;
-    padding: 0.5rem 0.875rem;
+    padding: 0.1875rem 0.75rem 0.1875rem 0.1875rem;
     font-size: min(0.625rem, 2.8vw); /* one line down to 320px */
     white-space: nowrap;
+  }
+
+  .hero__avatar {
+    width: 1.375rem;
+    height: 1.375rem;
   }
 
   .hero__actions {

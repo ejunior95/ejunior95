@@ -43,9 +43,9 @@ functions/api/stats.ts    Cloudflare Pages Function (Web Analytics proxy)
 | Component | Anchor | Props | Purpose |
 |-----------|--------|-------|---------|
 | Header | — | `onNavClick` | Floating pill nav, EN/PT toggle, LinkedIn CTA, full-screen mobile menu |
-| Hero | `#top` | `onNavClick` | Giant name with per-word blur-in, mono lead, 2 CTAs, grid + green glow |
+| Hero | `#top` | `onNavClick` | Status pill with avatar + green "online" dot, giant name with per-word blur-in, mono lead, 2 CTAs, grid + green glow |
 | TechMarquee | — | none | Looping strip of technology logos |
-| About | `#about` | none | Scroll-revealed statement + bio + `developer.config.ts` code card |
+| About | `#about` | none | Scroll-revealed statement; portrait card (caption + scroll parallax) beside the bio and `developer.config.ts` code card |
 | Skills | `#skills` | `skills` | 6 cards fanned like a hand on desktop with a mouse; a grid elsewhere |
 | Interlude | — | none | 300vh section with a sticky 100vh stage; characters light up while scrolling |
 | Projects | `#projects` | none | Stacked sticky cards (EasyChat, DiscordIA, FormAI); data array inside the file |
