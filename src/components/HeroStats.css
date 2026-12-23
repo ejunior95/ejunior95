@@ -1,11 +1,12 @@
-/* Visitor stats in the hero's bottom-right corner. The pill sits inside the
-   hero's bottom padding (frame + 5rem), so it never covers the content, and
-   its right edge lines up with the docked header pill. */
+/* Visitor stats in the bottom-right corner of the hero's panel, whatever the
+   screen width: the same gap from its right and bottom edges. The pill sits
+   inside the hero's bottom padding (frame + 5rem), so it never covers the
+   content. */
 .hero-stats {
-  --hero-stats-inset: max(var(--gutter), calc(var(--hero-frame) + 1rem));
+  --hero-stats-inset: calc(var(--hero-frame) + 1rem);
   position: absolute;
-  right: max(var(--hero-stats-inset), calc((100% - var(--container)) / 2));
-  bottom: calc(var(--hero-frame) + 1rem);
+  right: var(--hero-stats-inset);
+  bottom: var(--hero-stats-inset);
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -100,9 +101,8 @@
 
 @media (max-width: 480px) {
   .hero-stats {
-    /* The header's spacing shrinks to 0.75rem here too */
+    /* Tighter corner, like the header's spacing on small screens */
     --hero-stats-inset: calc(var(--hero-frame) + 0.75rem);
-    bottom: calc(var(--hero-frame) + 0.75rem);
     gap: 0.75rem;
     height: 2.25rem;
     padding-inline: 0.75rem 0.875rem;
