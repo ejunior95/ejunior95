@@ -36,7 +36,7 @@ src/
 functions/api/stats.ts    Cloudflare Pages Function (Web Analytics proxy)
 ```
 
-> **Cloudflare stats:** `functions/api/stats.ts` → `useSiteStats('7d')` → `HeroStats`, a pill in the hero's bottom-right corner (visitors + top countries with flags). It stays hidden while loading, on errors and with 0 visitors; under plain `npm run dev` there is no `/api/stats`, so use `npm run dev:pages` to see it. Keep 7 days: from 14 days Cloudflare samples 1 page load in 10, which rounds the totals and drops countries. Do not reintroduce the old floating "LIVE STATS" HUD.
+> **Cloudflare stats:** `functions/api/stats.ts` → `useSiteStats('7d')` → `HeroStats`, a pill in the hero's bottom-right corner (visitors + top countries). Flags are SVGs from `country-flag-icons` (`countryFlagUrl`), never emoji: Windows has no flag emoji. It stays hidden while loading, on errors and with 0 visitors; under plain `npm run dev` there is no `/api/stats`, so use `npm run dev:pages` to see it. Keep 7 days: from 14 days Cloudflare samples 1 page load in 10, which rounds the totals and drops countries. Do not reintroduce the old floating "LIVE STATS" HUD.
 
 ### Components (render order)
 
@@ -148,7 +148,7 @@ npm run dev:pages  # build + wrangler pages dev (serves functions/api/stats)
 - [src/i18n/translations.ts](../src/i18n/translations.ts): all copy
 
 ## Dependencies
-- Runtime: `react`/`react-dom` ^19.2, `gsap` ^3.15, `@gsap/react` ^2.1, `lucide-react`, `react-icons`.
+- Runtime: `react`/`react-dom` ^19.2, `gsap` ^3.15, `@gsap/react` ^2.1, `lucide-react`, `react-icons`, `country-flag-icons` (3:2 SVG flags, one file per flag in the build).
 - Dev: `typescript` ~5.9, `vite` ^7, `@vitejs/plugin-react`, `eslint` 9 (+ `eslint-plugin-react-hooks` v7, `eslint-plugin-react-refresh`).
 - Fonts: Manrope + Geist Mono, loaded from Google Fonts in `index.html`.
 

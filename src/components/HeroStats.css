@@ -64,10 +64,23 @@
   gap: 0.375rem;
 }
 
-/* Emoji flag; Windows has none and shows the two letters instead. */
+/* SVG flag at 3:2; the hairline keeps dark or white edges from melting
+   into the pill. */
 .hero-stats__flag {
-  font-size: 1rem;
-  line-height: 1;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--color-border-soft);
+}
+
+/* Unknown location (lucide globe) */
+.hero-stats__flag--unknown {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--color-text-subtle);
 }
 
 .hero-stats__pct {
@@ -106,7 +119,13 @@
   }
 
   .hero-stats__flag {
-    font-size: 0.875rem;
+    width: 0.9375rem;
+    height: 0.625rem;
+  }
+
+  .hero-stats__flag--unknown {
+    width: 0.75rem;
+    height: 0.75rem;
   }
 
   /* Flags only; the shares stay for screen readers. */

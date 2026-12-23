@@ -1,10 +1,10 @@
 /**
  * Convert a country (as returned by Cloudflare RUM `countryName`) into an
- * ISO-3166-1 alpha-2 code, a flag emoji and a localized name.
+ * ISO-3166-1 alpha-2 code, an SVG flag and a localized name.
  *
  * Despite its name, RUM `countryName` holds ISO-2 codes (`BR`, `US`), plus
  * placeholders such as `XX` (unknown) and `T1` (Tor). English names are
- * accepted too. Unknown values get a globe glyph and no name.
+ * accepted too. Unknown values get no flag and no name.
  */
 
 const NAME_TO_CODE: Record<string, string> = {
@@ -99,10 +99,23 @@ export function countryName(input: string, locale: string): string {
   return /^[A-Z0-9]{2}$/.test(input) ? '' : input
 }
 
-export function countryFlag(input: string): string {
+const FLAGS_DIR = '/node_modules/country-flag-icons/3x2/'
+
+/**
+ * SVG flags (3:2) from `country-flag-icons`, keyed by path. Unlike emoji flags
+ * they look the same everywhere: Windows has no flag emoji and shows letters.
+ * `?no-inline` emits each file on its own, so a page downloads only the flags
+ * it shows; `exhaustive` is needed because import.meta.glob skips node_modules.
+ */
+const FLAG_URLS = import.meta.glob<string>('/node_modules/country-flag-icons/3x2/*.svg', {
+  eager: true,
+  import: 'default',
+  query: '?no-inline',
+  exhaustive: true
+})
+
+/** URL of the country's SVG flag, or undefined for unknown locations. */
+export function countryFlagUrl(input: string): string | undefined {
   const code = countryNameToCode(input)
-  if (!code) return '🌐'
-  const A = 0x1f1e6 // Regional Indicator Symbol Letter A
-  const codePoints = [...code.toUpperCase()].map(c => A + (c.charCodeAt(0) - 65))
-  return String.fromCodePoint(...codePoints)
+  return code ? FLAG_URLS[`${FLAGS_DIR}${code}.svg`] : undefined
 }

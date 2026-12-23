@@ -1,7 +1,8 @@
+import { Globe } from 'lucide-react'
 import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 import type { SiteStats } from '../hooks/useSiteStats'
-import { countryFlag, countryName } from '../utils/countryFlag'
+import { countryFlagUrl, countryName } from '../utils/countryFlag'
 import './HeroStats.css'
 
 interface HeroStatsProps {
@@ -38,9 +39,15 @@ function HeroStats({ stats }: HeroStatsProps) {
         <ul className="hero-stats__countries" aria-label={t.statsCountries}>
           {countries.map(country => {
             const name = countryName(country.name, locale) || t.statsUnknownCountry
+            const flag = countryFlagUrl(country.name)
             return (
               <li key={country.name} className="hero-stats__country" title={`${name} · ${country.pct}%`}>
-                <span className="hero-stats__flag" aria-hidden="true">{countryFlag(country.name)}</span>
+                {/* Decorative: the name is read from the sr-only text */}
+                {flag ? (
+                  <img className="hero-stats__flag" src={flag} alt="" width={18} height={12} decoding="async" />
+                ) : (
+                  <Globe className="hero-stats__flag hero-stats__flag--unknown" aria-hidden="true" />
+                )}
                 <span className="sr-only">{name}</span>
                 <span className="hero-stats__pct">{country.pct}%</span>
               </li>
