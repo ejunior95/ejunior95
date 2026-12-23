@@ -1,9 +1,9 @@
 /**
  * Cloudflare Web Analytics client for `functions/api/stats.ts`.
  *
- * Intentionally kept WITHOUT a UI consumer: the old "LIVE STATS" HUD was
- * removed in the redesign, but the integration stays so the data can be
- * surfaced in a different way later (e.g. a visitors count in `Numbers`).
+ * Shown by `Hero` through `HeroStats` (visitors and top countries, last
+ * 7 days). Without an `npm run dev:pages` server `/api/stats` is missing, so
+ * under plain `npm run dev` the request fails and the pill stays hidden.
  */
 import { useEffect, useState } from 'react'
 

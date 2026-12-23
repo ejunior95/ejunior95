@@ -36,14 +36,14 @@ src/
 functions/api/stats.ts    Cloudflare Pages Function (Web Analytics proxy)
 ```
 
-> **Cloudflare stats:** `functions/api/stats.ts`, `useSiteStats` and `countryFlag` are kept on purpose for a future feature. No component displays them today. Do not delete them, and do not reintroduce the old stats HUD.
+> **Cloudflare stats:** `functions/api/stats.ts` → `useSiteStats('7d')` → `HeroStats`, a pill in the hero's bottom-right corner (visitors + top countries with flags). It stays hidden while loading, on errors and with 0 visitors; under plain `npm run dev` there is no `/api/stats`, so use `npm run dev:pages` to see it. Keep 7 days: from 14 days Cloudflare samples 1 page load in 10, which rounds the totals and drops countries. Do not reintroduce the old floating "LIVE STATS" HUD.
 
 ### Components (render order)
 
 | Component | Anchor | Props | Purpose |
 |-----------|--------|-------|---------|
 | Header | — | `onNavClick` | Floating pill nav, EN/PT toggle, LinkedIn CTA, full-screen mobile menu |
-| Hero | `#top` | `onNavClick` | Status pill with avatar + green "online" dot, giant name with per-word blur-in, mono lead, 2 CTAs, grid + green glow |
+| Hero | `#top` | `onNavClick` | Status pill with avatar + green "online" dot, giant name with per-word blur-in, mono lead, 2 CTAs, grid + green glow; `HeroStats` visitor pill bottom-right, entering after the intro |
 | TechMarquee | — | none | Looping strip of technology logos |
 | About | `#about` | none | Scroll-revealed statement; portrait card (caption + scroll parallax) beside the bio and `developer.config.ts` code card |
 | Skills | `#skills` | `skills` | 6 cards fanned like a hand on desktop with a mouse; a grid elsewhere |
@@ -99,7 +99,7 @@ GitHubProjects → Experience → Numbers → Education → Achievements → Con
 - **`useScrollReveal()`**: IntersectionObserver that toggles `scroll-visible`/`scroll-hidden`. Use it for simple one-block entrances (About grid).
 - **`useCopyToClipboard()`**: returns `{ copied, copy(text) }`. `copy` resolves to `false` when the clipboard is unavailable.
 - **`useGitHubRepos(user)`**: repos with the `portfolio` topic, excluding the featured projects, cached 1h in localStorage.
-- **`useSiteStats(period)`**: Cloudflare stats via `/api/stats`. No UI consumer for now.
+- **`useSiteStats(period)`**: Cloudflare stats via `/api/stats`, cached 1h in localStorage. Used by `Hero` (`HeroStats`).
 
 ### Accessibility Baseline
 - Skip link to `#main`.

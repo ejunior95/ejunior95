@@ -26,7 +26,14 @@ export const translations = {
       name: 'Edvaldo Ramos *Junior*',
       lead: 'I build scalable products with TypeScript end to end, from APIs and microservices to interfaces and AI integrations.',
       ctaPrimary: "Let's talk",
-      ctaSecondary: 'See projects'
+      ctaSecondary: 'See projects',
+      statsLabel: 'Site visitors',
+      statsVisitor: 'visitor',
+      statsVisitors: 'visitors',
+      statsPeriod: '7 days',
+      statsPeriodLong: 'in the last 7 days',
+      statsCountries: 'Top countries',
+      statsUnknownCountry: 'Unknown'
     },
     techMarquee: {
       title: 'Technologies I work with every day'
@@ -70,7 +77,7 @@ export const translations = {
       github: 'GitHub',
       npm: 'npm',
       screenshotAlt: 'Screenshot of',
-      easyChatDescription: 'The secure, plug-and-play AI Chat Widget for React. Add a ChatGPT-powered assistant to your application in seconds, without exposing your API Keys.',
+      easyChatDescription: 'The secure, plug-and-play AI Chat Widget for ANY framework (including accessible via CDN <script> tag in HTML pages). Add a Chat assistant, with AI embedded, to your application in seconds, without exposing your API Keys.',
       discordiaDescription: 'A contentious chat between the leading AIs on the market, competing for the best answer to your questions! A digital arena where multiple AIs compete in real time.',
       formaiDescription: 'Generate form fields and validations (React, Vue, Angular) from natural language prompts. Stop wasting time hunting for validation regex or manually building complex validation logic.',
       estudaiDescription: 'An AI-powered learning platform that personalizes education and provides adaptive assessments, with study materials attached.',
@@ -213,7 +220,14 @@ export const translations = {
       name: 'Edvaldo Ramos *Junior*',
       lead: 'Construo produtos escaláveis com TypeScript de ponta a ponta, de APIs e microsserviços a interfaces e integrações com IA.',
       ctaPrimary: 'Fale comigo',
-      ctaSecondary: 'Ver projetos'
+      ctaSecondary: 'Ver projetos',
+      statsLabel: 'Visitantes do site',
+      statsVisitor: 'visitante',
+      statsVisitors: 'visitantes',
+      statsPeriod: '7 dias',
+      statsPeriodLong: 'nos últimos 7 dias',
+      statsCountries: 'Principais países',
+      statsUnknownCountry: 'Desconhecido'
     },
     techMarquee: {
       title: 'Tecnologias do meu dia a dia'
@@ -257,7 +271,7 @@ export const translations = {
       github: 'GitHub',
       npm: 'npm',
       screenshotAlt: 'Captura de tela do',
-      easyChatDescription: 'O Widget de Chat IA seguro e plug-and-play para React. Adicione um assistente baseado em ChatGPT à sua aplicação em segundos, sem expor suas chaves de API.',
+      easyChatDescription: 'O Widget de Chat IA seguro e plug-and-play para QUALQUER framework (inclusive acessível também via CDN tag <script> em páginas HTML). Adicione um assistente, com IA embarcada, à sua aplicação em segundos, sem expor suas chaves de API.',
       discordiaDescription: 'Um chat contencioso entre as principais IAs do mercado, competindo pela melhor resposta às suas perguntas! Uma arena digital onde múltiplas IAs competem em tempo real.',
       formaiDescription: 'Gere campos de formulário e validações (React, Vue, Angular) a partir de prompts em linguagem natural. Pare de perder tempo procurando regex de validação ou construindo manualmente lógica de validação complexa.',
       estudaiDescription: 'Uma plataforma de aprendizado com IA que personaliza a educação e fornece avaliações adaptativas, de acordo com o material de estudo anexado.',

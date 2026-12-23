@@ -1,9 +1,10 @@
 /**
- * Convert a country name (as returned by Cloudflare RUM `countryName`)
- * into an ISO-3166-1 alpha-2 code and a flag emoji.
+ * Convert a country (as returned by Cloudflare RUM `countryName`) into an
+ * ISO-3166-1 alpha-2 code, a flag emoji and a localized name.
  *
- * Cloudflare may also return ISO-2 codes directly in some datasets, so we
- * accept both. Falls back to a globe glyph for unknown values.
+ * Despite its name, RUM `countryName` holds ISO-2 codes (`BR`, `US`), plus
+ * placeholders such as `XX` (unknown) and `T1` (Tor). English names are
+ * accepted too. Unknown values get a globe glyph and no name.
  */
 
 const NAME_TO_CODE: Record<string, string> = {
@@ -63,11 +64,39 @@ const NAME_TO_CODE: Record<string, string> = {
   'Bangladesh': 'BD'
 }
 
+const regionNamesByLocale = new Map<string, Intl.DisplayNames>()
+
+/** Name of an ISO-2 region in `locale`; undefined for codes that are no region, like `XX`. */
+function regionName(code: string, locale: string): string | undefined {
+  // Without Intl.DisplayNames (very old browsers), trust the code and show it as is.
+  if (typeof Intl.DisplayNames !== 'function') return code
+  let names = regionNamesByLocale.get(locale)
+  if (!names) {
+    names = new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' })
+    regionNamesByLocale.set(locale, names)
+  }
+  try {
+    return names.of(code)
+  } catch {
+    return undefined
+  }
+}
+
 export function countryNameToCode(input: string): string {
   if (!input) return ''
-  // already an ISO-2 code
-  if (/^[A-Z]{2}$/.test(input)) return input
+  // already an ISO-2 code, unless it is a placeholder such as `XX`
+  if (/^[A-Z]{2}$/.test(input)) return regionName(input, 'en') ? input : ''
   return NAME_TO_CODE[input] ?? ''
+}
+
+/**
+ * Country name in `locale` ("Brasil" in pt-BR, "Brazil" in en). A name this
+ * file does not map comes back as is; an unknown location gives ''.
+ */
+export function countryName(input: string, locale: string): string {
+  const code = countryNameToCode(input)
+  if (code) return regionName(code, locale) ?? input
+  return /^[A-Z0-9]{2}$/.test(input) ? '' : input
 }
 
 export function countryFlag(input: string): string {

@@ -42,7 +42,7 @@ const PROJECTS: Project[] = [
     name: 'EasyChat',
     descriptionKey: 'easyChatDescription',
     image: EasyChatImg,
-    tags: ['React', 'TypeScript', 'OpenAI', 'Security'],
+    tags: ['React', 'Angular', 'Vue', 'TypeScript', 'Deepseek', 'Security'],
     links: [
       { kind: 'website', href: 'https://easychat.ia.br/' },
       { kind: 'github', href: 'https://github.com/ejunior95/easychat-landing-page' },
